@@ -126,6 +126,41 @@ void search(stu* head) {
     }
 }
 
+void save(stu* head) {
+    FILE *fp = fopen("C:/Users/omen/Desktop/students.dat", "wb");
+    stu *p = head;
+    while (p) {
+        fwrite(p, sizeof(stu) - sizeof(stu*), 1, fp);
+        p = p->next;
+    }
+    fclose(fp);
+}
+
+stu* load() {
+    FILE *fp = fopen("C:/Users/omen/Desktop/students.dat", "rb");
+    stu* head = NULL;
+    stu* tail = NULL;
+    while (1) {
+        stu* temp = malloc(sizeof(stu));
+        size_t p = fread(temp, sizeof(stu) - sizeof(stu*), 1, fp);
+        temp->next = NULL;
+        if (!p) {
+            free(temp);
+            break;
+        }
+        if (head == NULL) {
+            head = temp;
+            tail = temp;
+        }
+        else {
+            tail->next = temp;
+            tail = temp;
+        }
+    }
+    fclose(fp);
+    return head;
+}
+
 int main() {
     
 }
