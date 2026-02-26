@@ -1,0 +1,131 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct node {
+    char name[20];
+    char count[20];
+    char class[20];
+    int math;
+    int c;
+    struct node *next;
+}stu;
+
+stu* add() {
+    int n = 0;
+    printf("输入增加学生个数:\n");
+    scanf("%d", &n);
+    stu* head = malloc(sizeof(stu));
+    printf("输入学生姓名:\n");
+    scanf("%s", head->name);
+    printf("输入学生学号:\n");
+    scanf("%s", head->count);
+    printf("输入学生班级:\n");
+    scanf("%s", head->class);
+    printf("输入学生数学成绩:\n");
+    scanf("%d", &head->math);
+    printf("输入学生c语言成绩:\n");
+    scanf("%d", &head->c);
+    head->next = NULL;
+    stu* last = head;
+    if (n > 1) {
+        n--;
+        for (; n > 0; n--) {
+            stu* node = malloc(sizeof(stu));
+            printf("输入学生姓名:\n");
+            scanf("%s", node->name);
+            printf("输入学生学号:\n");
+            scanf("%s", node->count);
+            printf("输入学生班级:\n");
+            scanf("%s", node->class);
+            printf("输入学生数学成绩:\n");
+            scanf("%d", &node->math);
+            printf("输入学生c语言成绩:\n");
+            scanf("%d", &node->c);
+            node->next = NULL;
+            last->next = node;
+            last = node;
+        }
+    }
+    return head;
+}
+
+void dele (stu* *head){
+    stu* fhead = *head;
+    stu* last = NULL;
+    int cmp = 0;
+    printf("请输入要删除的学生姓名:\n");
+    char dname[20];
+    scanf("%s", dname);
+    while (fhead) {
+        if (!strcmp(fhead->name, dname)) {
+            cmp = 1;
+            if (last) {
+                last->next = fhead->next;
+            }
+            else {
+                *head = fhead->next;
+            }
+            free(fhead);
+            break;
+        }
+        last = fhead;
+        fhead = fhead->next;
+    }
+    if (cmp == 0) {
+        printf("删除错误,请输入正确的学生姓名\n");
+    }
+}
+
+void modify(stu* head) {
+    int cmp = 0;
+    printf("请输入要修改的学生姓名:\n");
+    char sname[20];
+    scanf("%s", sname);
+    while (head) {
+        if (!strcmp(head->name, sname)) {
+            cmp = 1;
+            printf("输入学生姓名:\n");
+            scanf("%s", head->name);
+            printf("输入学生学号:\n");
+            scanf("%s", head->count);
+            printf("输入学生班级:\n");
+            scanf("%s", head->class);
+            printf("输入学生数学成绩:\n");
+            scanf("%d", &head->math);
+            printf("输入学生c语言成绩:\n");
+            scanf("%d", &head->c);
+            break;
+        }
+        head = head->next;
+    }
+    if (cmp == 0) {
+        printf("查找错误,请输入正确的学生姓名\n");
+    }
+}
+
+void search(stu* head) {
+    int cmp = 0;
+    printf("请输入要查找的学生姓名:\n");
+    char sname[20];
+    scanf("%s", sname);
+    while (head) {
+        if (!strcmp(head->name, sname)) {
+            cmp = 1;
+            printf("学生姓名:%s\n", head->name);
+            printf("学生学号:%s\n", head->count);
+            printf("学生班级:%s\n", head->class);
+            printf("学生数学成绩:%d\n", head->math);
+            printf("学生c语言成绩:%d\n", head->c);
+            break;
+        }
+        head = head->next;
+    }
+    if (cmp == 0) {
+        printf("查找错误,请输入正确的学生姓名\n");
+    }
+}
+
+int main() {
+    
+}
