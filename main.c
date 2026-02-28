@@ -11,6 +11,12 @@ typedef struct node {
     struct node *next;
 }stu;
 
+typedef struct {
+    char username[20];
+    char password[20];
+    int role;
+}user;
+
 stu* add() {
     int n = 0;
     printf("输入增加学生个数:\n");
@@ -161,6 +167,48 @@ stu* load() {
     return head;
 }
 
+int login() {
+    FILE *fp = fopen("C:/Users/omen/Desktop/user.dat","rb");
+    char un[20];
+    char pw[20];
+    printf("请输入账号:\n");
+    scanf("%s", un);
+    printf("请输入密码:\n");
+    scanf("%s", pw);
+    user *old = malloc(sizeof(user));
+    while (1) {
+        size_t p = fread(old, sizeof(user), 1, fp);
+        if (!p) {
+            printf("请输入正确的账号密码!\n");
+            free(old);
+            fclose(fp);
+            return 0;
+        }
+        if (strcmp(un, old->username) == 0 && strcmp(pw, old->password) == 0) {
+            int r = old->role;
+            free(old);
+            fclose(fp);
+            return r;
+        }
+    }
+}
+
+void regist(){
+    FILE *fp = fopen("C:/Users/omen/Desktop/user.dat","ab");
+    user* new = malloc(sizeof(user));
+    printf("请输入账号:\n");
+    scanf("%s", new->username);
+    printf("请输入密码:\n");
+    scanf("%s", new->password);
+    printf("请输入身份:\n"
+           "学生请按1\n"
+           "教师请按2\n"
+           "管理员请按3\n");
+    scanf("%d", &new->role);
+    fwrite(new, sizeof(user), 1, fp);
+    free(new);
+    fclose(fp);
+}
 int main() {
     
 }
