@@ -11,13 +11,17 @@ typedef struct node {
     struct node *next;
 }stu;
 
+stu* fhead = NULL;
+
 typedef struct {
     char username[20];
     char password[20];
     int role;
 }user;
 
-stu* add() {
+char usc[20];
+
+void add() {
     int n = 0;
     printf("输入增加学生个数:\n");
     scanf("%d", &n);
@@ -53,38 +57,47 @@ stu* add() {
             last = node;
         }
     }
-    return head;
+    if (fhead == NULL) {
+        fhead = head;
+    }
+    else {
+        stu* p = fhead;
+        while (p->next) {
+            p = p->next;
+        }
+        p->next = head;
+    }
 }
 
-void dele (stu* *head){
-    stu* fhead = *head;
-    stu* last = NULL;
-    int cmp = 0;
-    printf("请输入要删除的学生姓名:\n");
+void dele (){
     char dname[20];
+    int cmp = 0;
+    printf("请输入要删除的学生:\n");
     scanf("%s", dname);
-    while (fhead) {
-        if (!strcmp(fhead->name, dname)) {
+    stu* p = fhead;
+    stu* prev = NULL;
+    while (p) {
+        if (strcmp(p->name, dname) == 0) {
             cmp = 1;
-            if (last) {
-                last->next = fhead->next;
-            }
-            else {
-                *head = fhead->next;
-            }
-            free(fhead);
-            break;
+            if (prev == NULL)
+                fhead = p->next;
+            else
+                prev->next = p->next;
+            free(p);
+            printf("删除成功\n");
+            return;
         }
-        last = fhead;
-        fhead = fhead->next;
+        prev = p;
+        p = p->next;
     }
     if (cmp == 0) {
-        printf("删除错误,请输入正确的学生姓名\n");
+        printf("未找到该学生\n");
     }
 }
 
-void modify(stu* head) {
+void modify() {
     int cmp = 0;
+    stu* head = fhead;
     printf("请输入要修改的学生姓名:\n");
     char sname[20];
     scanf("%s", sname);
@@ -110,11 +123,12 @@ void modify(stu* head) {
     }
 }
 
-void search(stu* head) {
+void search() {
     int cmp = 0;
     printf("请输入要查找的学生姓名:\n");
     char sname[20];
     scanf("%s", sname);
+    stu* head = fhead;
     while (head) {
         if (!strcmp(head->name, sname)) {
             cmp = 1;
@@ -132,9 +146,29 @@ void search(stu* head) {
     }
 }
 
-void save(stu* head) {
+void stusearch() {
+    int cmp = 0;
+    stu* head = fhead;
+    while (head) {
+        if (!strcmp(head->name, usc)) {
+            cmp = 1;
+            printf("学生姓名:%s\n", head->name);
+            printf("学生学号:%s\n", head->count);
+            printf("学生班级:%s\n", head->class);
+            printf("学生数学成绩:%d\n", head->math);
+            printf("学生c语言成绩:%d\n", head->c);
+            break;
+        }
+        head = head->next;
+    }
+    if (cmp == 0) {
+        printf("查找错误\n");
+    }
+}
+
+void save() {
     FILE *fp = fopen("C:/Users/omen/Desktop/students.dat", "wb");
-    stu *p = head;
+    stu *p = fhead;
     while (p) {
         fwrite(p, sizeof(stu) - sizeof(stu*), 1, fp);
         p = p->next;
@@ -142,8 +176,12 @@ void save(stu* head) {
     fclose(fp);
 }
 
-stu* load() {
+void load() {
     FILE *fp = fopen("C:/Users/omen/Desktop/students.dat", "rb");
+    if (!fp) {
+        printf("文件不存在\n");
+        return;
+    }
     stu* head = NULL;
     stu* tail = NULL;
     while (1) {
@@ -164,7 +202,13 @@ stu* load() {
         }
     }
     fclose(fp);
-    return head;
+    if (fhead == NULL) {
+        fhead = head;
+    }
+    else {
+        tail->next = fhead;
+        fhead = head;
+    }
 }
 
 int login() {
@@ -186,6 +230,7 @@ int login() {
         }
         if (strcmp(un, old->username) == 0 && strcmp(pw, old->password) == 0) {
             int r = old->role;
+            strcmp(usc, old->username);
             free(old);
             fclose(fp);
             return r;
@@ -209,6 +254,122 @@ void regist(){
     free(new);
     fclose(fp);
 }
+
+void adminmenu() {
+    int num;
+    while (1) {
+        printf("管理员界面\n");
+        printf("添加学生请按1\n");
+        printf("删除学生请按2\n");
+        printf("修改学生请按3\n");
+        printf("查询学生请按4\n");
+        printf("保存数据请按5\n");
+        printf("导入数据请按6\n");
+        printf("退出请按0\n");
+        scanf("%d", &num);
+        switch (num) {
+            case 1:
+                add();
+                break;
+            case 2:
+                dele();
+                break;
+            case 3:
+                modify();
+                break;
+            case 4:
+                search();
+                break;
+            case 5:
+                save();
+                break;
+            case 6:
+                load();
+                break;
+            case 0:
+                return;
+            default:
+                printf("输入错误！\n");
+        }
+    }
+}
+
+void teachermenu() {
+    int num;
+    while (1) {
+        printf("教师界面\n");
+        printf("修改学生请按1\n");
+        printf("查询学生请按2\n");
+        printf("退出请按0\n");
+        scanf("%d", &num);
+        switch (num) {
+            case 1:
+                modify();
+                break;
+            case 2:
+                search();
+                break;
+            case 0:
+                return;
+            default:
+                printf("输入错误！\n");
+        }
+    }
+}
+
+void studentmenu() {
+    int num;
+    while (1) {
+        printf("学生界面\n");
+        printf("查看个人信息请按1\n");
+        printf("退出请按0\n");
+        scanf("%d", &num);
+        switch (num) {
+            case 1:
+                stusearch();
+                break;
+            case 0:
+                return;
+            default:
+                printf("输入错误！\n");
+        }
+    }
+}
+
 int main() {
-    
+    while (1) {
+        int num;
+        printf("欢迎使用新生管理系统\n"
+               "账号登录请按1\n"
+               "账号注册请按2\n"
+               "退出请按0\n");
+        scanf("%d", &num);
+        switch (num) {
+            case 1:
+                int role = login();
+                switch (role) {
+                    case 1:
+                        studentmenu();
+                        break;
+                    case 2:
+                        teachermenu();
+                        break;
+                    case 3:
+                        adminmenu();
+                        break;
+                    default:
+                        printf("输入错误");
+                        break;
+                }
+                break;
+            case 2:
+                regist();
+                break;
+            case 0:
+                return 0;
+            default:
+                printf("输入错误");
+                break;
+        }
+    }
 }
