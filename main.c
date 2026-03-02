@@ -230,7 +230,7 @@ int login() {
         }
         if (strcmp(un, old->username) == 0 && strcmp(pw, old->password) == 0) {
             int r = old->role;
-            strcmp(usc, old->username);
+            strcpy(usc, old->username);
             free(old);
             fclose(fp);
             return r;
@@ -255,16 +255,195 @@ void regist(){
     fclose(fp);
 }
 
+void totalsort() {
+    if (fhead == NULL) {
+        printf("请添加学生后重新尝试\n");
+        return;
+    }
+    else {
+        stu* p = fhead;
+        stu* q = NULL;
+        for (; p->next != NULL; p = p->next) {
+            for (q = p->next; q != NULL; q = q->next) {
+                int sump = p->c + p->math;
+                int sumq = q->c + q->math;
+                if (sumq > sump) {
+                    stu temp = *p;
+                    *p = *q;
+                    *q = temp;
+                    stu* tp = p->next;
+                    p->next = q->next;
+                    q->next = tp;
+                }
+            }
+        }
+        stu* sort = fhead;
+        int rank = 1;
+        while (sort) {
+            printf("%s是第%d名, 总分为%d", sort->name, rank, sort->c + sort->math);
+            rank++;
+            sort = sort->next;
+        }
+    }
+}
+
+void scoreanlysis() {
+    if (fhead == NULL) {
+        printf("请添加学生后重新尝试\n");
+        return;
+    }
+    else {
+        int cs = 0;
+        int ms = 0;
+        int n = 0;
+        stu* p = fhead;
+        while (p) {
+            cs += p->c;
+            ms += p->math;
+            n++;
+            p = p->next;
+        }
+        printf("学生总人数:%d\n", n);
+        printf("数学平均分:%.2f\n", (float)ms / n);
+        printf("c语言平均分:%.2f\n", (float)cs / n);
+        printf("数学总分:%d\n", ms);
+        printf("c语言总分:%d\n", cs);
+    }
+}
+
+void usersearch() {
+    printf("请输入要查询的用户名\n");
+    char us[20];
+    scanf("%s", us);
+    FILE* fp = fopen("C:/Users/omen/Desktop/user.dat", "rb");
+    if (!fp) {
+        printf("文件不存在\n");
+        return;
+    }
+    user temp;
+    while (fread(&temp, sizeof(user), 1, fp)) {
+        if (strcmp(temp.username, us) == 0) {
+            printf("用户名为%s\n", temp.username);
+            printf("权限为%d\n", temp.role);
+            printf("密码为%s\n", temp.password);
+            fclose(fp);
+            return;
+        }
+    }
+    fclose(fp);
+    printf("未查询到结果\n");
+}
+
+void deleteuser() {
+    int cnt = 1;
+    printf("请输入要删除的用户名\n");
+    char us[20];
+    scanf("%s", us);
+    FILE* fp = fopen("C:/Users/omen/Desktop/user.dat", "rb");
+    FILE* tp = fopen("C:/Users/omen/Desktop/temp.dat", "wb");
+    user temp;
+    while (fread(&temp, sizeof(user), 1, fp)) {
+        if (strcmp(us, temp.username) == 0) {
+            cnt = 0;
+            continue;
+        }
+        fwrite(&temp, sizeof(user), 1, tp);
+    }
+    fclose(fp);
+    fclose(tp);
+    if (cnt == 1) {
+        printf("未找到要删除的用户\n");
+    }
+    else {
+        remove("C:/Users/omen/Desktop/user.dat");
+        rename("C:/Users/omen/Desktop/temp.dat", "C:/Users/omen/Desktop/user.dat");
+    }
+}
+
+void modifyuser() {
+    int cnt = 1;
+    printf("请输入要修改的用户名\n");
+    char us[20];
+    scanf("%s", us);
+    FILE* fp = fopen("C:/Users/omen/Desktop/user.dat", "rb");
+    FILE* tp = fopen("C:/Users/omen/Desktop/temp.dat", "wb");
+    user temp;
+    while (fread(&temp, sizeof(user), 1, fp)) {
+        if (strcmp(us, temp.username) == 0) {
+            cnt = 0;
+            printf("请输入要修改的账号名称:\n");
+            scanf("%s", temp.username);
+            printf("请输入要修改的账号密码:\n");
+            scanf("%s", temp.password);
+            printf("请输入要修改的权限:\n");
+            scanf("%d", &temp.role);
+        }
+        fwrite(&temp, sizeof(user), 1, tp);
+    }
+    fclose(fp);
+    fclose(tp);
+    if (cnt == 1) {
+        printf("未找到要修改的用户\n");
+    }
+    else {
+        remove("C:/Users/omen/Desktop/user.dat");
+        rename("C:/Users/omen/Desktop/temp.dat", "C:/Users/omen/Desktop/user.dat");
+    }
+}
+
 void adminmenu() {
     int num;
     while (1) {
         printf("管理员界面\n");
+        printf("添加学生账号请按1\n");
+        printf("删除学生账号请按2\n");
+        printf("修改学生账号请按3\n");
+        printf("查询学生账号请按4\n");
+        printf("保存数据请按5\n");
+        printf("导入数据请按6\n");
+        printf("查看成绩排名请按7\n");
+        printf("退出请按0\n");
+        scanf("%d", &num);
+        switch (num) {
+            case 1:
+                regist();
+                break;
+            case 2:
+                deleteuser();
+                break;
+            case 3:
+                modifyuser();
+                break;
+            case 4:
+                usersearch();
+                break;
+            case 5:
+                save();
+                break;
+            case 6:
+                load();
+                break;
+            case 7:
+                totalsort();
+                break;
+            case 0:
+                return;
+            default:
+                printf("输入错误！\n");
+        }
+    }
+}
+
+void teachermenu() {
+    int num;
+    while (1) {
+        printf("教师界面\n");
         printf("添加学生请按1\n");
         printf("删除学生请按2\n");
         printf("修改学生请按3\n");
         printf("查询学生请按4\n");
-        printf("保存数据请按5\n");
-        printf("导入数据请按6\n");
+        printf("成绩分析请按5\n");
+        printf("下载学生信息请按6\n");
         printf("退出请按0\n");
         scanf("%d", &num);
         switch (num) {
@@ -281,33 +460,10 @@ void adminmenu() {
                 search();
                 break;
             case 5:
-                save();
+                scoreanlysis();
                 break;
             case 6:
-                load();
-                break;
-            case 0:
-                return;
-            default:
-                printf("输入错误！\n");
-        }
-    }
-}
-
-void teachermenu() {
-    int num;
-    while (1) {
-        printf("教师界面\n");
-        printf("修改学生请按1\n");
-        printf("查询学生请按2\n");
-        printf("退出请按0\n");
-        scanf("%d", &num);
-        switch (num) {
-            case 1:
-                modify();
-                break;
-            case 2:
-                search();
+                save();
                 break;
             case 0:
                 return;
@@ -358,7 +514,7 @@ int main() {
                         adminmenu();
                         break;
                     default:
-                        printf("输入错误");
+                        printf("输入错误\n");
                         break;
                 }
                 break;
@@ -368,7 +524,7 @@ int main() {
             case 0:
                 return 0;
             default:
-                printf("输入错误");
+                printf("输入错误\n");
                 break;
         }
     }
